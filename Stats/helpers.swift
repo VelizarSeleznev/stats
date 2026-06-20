@@ -284,10 +284,15 @@ extension AppDelegate {
     
     internal func icon() {
         if self.pauseState {
-            self.menuBarItem = NSStatusBar.system.statusItem(withLength: AppIcon.size.width)
-            DispatchQueue.main.async(execute: {
-                self.menuBarItem?.autosaveName = "Stats"
-            })
+            if self.menuBarItem == nil {
+                self.menuBarItem = NSStatusBar.system.statusItem(withLength: AppIcon.size.width)
+                DispatchQueue.main.async(execute: {
+                    self.menuBarItem?.autosaveName = "Stats"
+                })
+            } else {
+                self.menuBarItem?.length = AppIcon.size.width
+            }
+            self.menuBarItem?.button?.subviews.forEach({ $0.removeFromSuperview() })
             self.menuBarItem?.button?.addSubview(AppIcon())
             
             self.menuBarItem?.button?.target = self
@@ -295,6 +300,9 @@ extension AppDelegate {
             self.menuBarItem?.button?.sendAction(on: [.leftMouseDown, .rightMouseDown])
         } else {
             if let item = self.menuBarItem {
+                item.button?.target = nil
+                item.button?.action = nil
+                item.button?.subviews.forEach({ $0.removeFromSuperview() })
                 NSStatusBar.system.removeStatusItem(item)
             }
             self.menuBarItem = nil

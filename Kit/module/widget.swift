@@ -332,13 +332,18 @@ public class SWidget {
                 restoreNSStatusItemPosition(id: "\(self.module)_\(self.type.rawValue)")
             }
             DispatchQueue.main.async(execute: {
-                self.menuBarItem = NSStatusBar.system.statusItem(withLength: self.item.frame.width)
-                DispatchQueue.main.async(execute: {
-                    self.menuBarItem?.autosaveName = "\(self.module)_\(self.type.rawValue)"
-                })
+                if self.menuBarItem == nil {
+                    self.menuBarItem = NSStatusBar.system.statusItem(withLength: self.item.frame.width)
+                    DispatchQueue.main.async(execute: {
+                        self.menuBarItem?.autosaveName = "\(self.module)_\(self.type.rawValue)"
+                    })
+                } else {
+                    self.menuBarItem?.length = self.item.frame.width
+                }
                 if self.item.frame.origin.x != self.originX {
                     self.item.setFrameOrigin(NSPoint(x: self.originX, y: self.item.frame.origin.y))
                 }
+                self.item.removeFromSuperview()
                 self.menuBarItem?.button?.addSubview(self.item)
                 self.menuBarItem?.button?.image = NSImage()
                 self.menuBarItem?.button?.toolTip = "\(localizedString(self.module)): \(self.type.name())"
@@ -355,6 +360,9 @@ public class SWidget {
             if self.keepMenuBarPosition {
                 saveNSStatusItemPosition(id: "\(self.module)_\(self.type.rawValue)")
             }
+            item.button?.target = nil
+            item.button?.action = nil
+            self.item.removeFromSuperview()
             NSStatusBar.system.removeStatusItem(item)
             self.menuBarItem = nil
         }
@@ -478,12 +486,15 @@ public class MenuBar {
         DispatchQueue.main.async(execute: {
             if state && self.active {
                 restoreNSStatusItemPosition(id: self.moduleName)
-                self.menuBarItem = NSStatusBar.system.statusItem(withLength: 0)
-                DispatchQueue.main.async(execute: {
-                    self.menuBarItem?.autosaveName = self.moduleName
-                })
+                if self.menuBarItem == nil {
+                    self.menuBarItem = NSStatusBar.system.statusItem(withLength: 0)
+                    DispatchQueue.main.async(execute: {
+                        self.menuBarItem?.autosaveName = self.moduleName
+                    })
+                }
                 self.menuBarItem?.isVisible = true
                 
+                self.view.removeFromSuperview()
                 self.menuBarItem?.button?.addSubview(self.view)
                 self.menuBarItem?.button?.image = NSImage()
                 self.menuBarItem?.button?.toolTip = "\(localizedString(self.moduleName))"
@@ -494,6 +505,9 @@ public class MenuBar {
                 self.recalculateWidth()
             } else if let item = self.menuBarItem {
                 saveNSStatusItemPosition(id: self.moduleName)
+                item.button?.target = nil
+                item.button?.action = nil
+                self.view.removeFromSuperview()
                 NSStatusBar.system.removeStatusItem(item)
                 self.menuBarItem = nil
             }

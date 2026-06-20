@@ -69,10 +69,13 @@ internal class CombinedView: NSObject, NSGestureRecognizerDelegate {
     }
     
     public func enable() {
-        self.menuBarItem = NSStatusBar.system.statusItem(withLength: 0)
-        DispatchQueue.main.async(execute: {
-            self.menuBarItem?.autosaveName = "CombinedModules"
-        })
+        if self.menuBarItem == nil {
+            self.menuBarItem = NSStatusBar.system.statusItem(withLength: 0)
+            DispatchQueue.main.async(execute: {
+                self.menuBarItem?.autosaveName = "CombinedModules"
+            })
+        }
+        self.view.removeFromSuperview()
         self.menuBarItem?.button?.addSubview(self.view)
         self.menuBarItem?.button?.image = NSImage()
         self.menuBarItem?.button?.toolTip = localizedString("Combined modules")
@@ -110,6 +113,9 @@ internal class CombinedView: NSObject, NSGestureRecognizerDelegate {
             }
         }
         if let item = self.menuBarItem {
+            item.button?.target = nil
+            item.button?.action = nil
+            self.view.removeFromSuperview()
             NSStatusBar.system.removeStatusItem(item)
         }
         self.menuBarItem = nil

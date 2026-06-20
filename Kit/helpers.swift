@@ -1891,7 +1891,7 @@ public class HelpHUD: NSPanel {
         super.init(
             contentRect: NSRect(origin: origin, size: size),
             styleMask: [.hudWindow, .utilityWindow, .titled, .closable],
-            backing: .buffered, defer: false
+            backing: .buffered, defer: true
         )
         self.isFloatingPanel = true
         self.isMovableByWindowBackground = true
